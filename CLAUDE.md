@@ -32,3 +32,7 @@ any card may be the last card.
 - `window.__p2` exposes state for tests. The 54 cards must always be in deck + pile + hands.
 - Do not name a top-level variable `top` (it is `window.top`; that broke the first build).
 - Straight ASCII quotes only; accents in strings are written as `\u` escapes.
+
+## Counts (2026-12-27)
+
+`pghCount('pick2', key)`: `start` (player's first play or pick), `win`, `loss`. See the Ludo repo's `database.rules.json` (`stats`) and pocketgamehouse.com/stats.html. Cloudflare Web Analytics line before `</body>`.

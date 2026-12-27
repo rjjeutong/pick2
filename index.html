@@ -181,6 +181,19 @@ header h1{
 </div>
 <div id="fx"></div>
 
+<script id="stats">
+/* Anonymous game counters (2026-12-27): adds 1 to stats/<game>/<UTC day>/<key> in the shared
+   Firebase database. Counts only, nothing about the visitor. Never throws, and only runs on the
+   live site (not on a local copy). The numbers are shown on the unlisted /stats.html page. */
+window.pghCount=function(game,key){
+  try{
+    if(!/(^|\.)pocketgamehouse\.com$/.test(location.hostname)) return;
+    var day=new Date().toISOString().slice(0,10), body={}; body[key]={'.sv':{increment:1}};
+    fetch('https://checkers-online-351e3-default-rtdb.firebaseio.com/stats/'+game+'/'+day+'.json',
+      {method:'PATCH',body:JSON.stringify(body),keepalive:true}).catch(function(){});
+  }catch(e){}
+};
+</script>
 <script>
 'use strict';
 /* ── Pick 2 ────────────────────────────────────────────────────────────────────────
@@ -268,6 +281,7 @@ try{ const v=+localStorage.getItem('pick2-cards'); if(v>=4&&v<=7) nStart=v; }cat
 let players=[], deck=[], pile=[], suit='S', pend=0, skip=0, miss=[], turn=0, starter=-1, winner=-1;
 let busy=false, over=false, statusFn=null, statusYou=false, noteFn=null, timers=[];
 let air=0, hitSeat=-1, dealAnim=false, chipKey='';   // air: cards in flight between a hand and the pile
+let statStart=false;                               // this game has been counted as started (see pghCount)
 const fresh=new Set();                             // cards I just picked, shown with a glow
 const later=(fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); };
 const clearTimers=()=>{ timers.forEach(clearTimeout); timers=[]; };
@@ -282,7 +296,7 @@ function newMatch(){
 }
 function newGame(){
   clearTimers(); document.getElementById('endOv').classList.remove('show'); hide('suitOv');
-  document.getElementById('fx').innerHTML=''; air=0; hitSeat=-1; fresh.clear(); dealAnim=true;
+  document.getElementById('fx').innerHTML=''; air=0; hitSeat=-1; fresh.clear(); dealAnim=true; statStart=false;
   deck=[]; for(const s of SUITS) for(let r=1;r<=13;r++) deck.push({s,r});
   deck.push({s:'X',r:0,red:true},{s:'X',r:0,red:false});
   shuffle(deck);
@@ -330,6 +344,7 @@ function play(p,c,called,fromEl){
   const h=players[p].hand, i=h.indexOf(c); if(i<0||!playable(c)||air) return;
   const from=fromEl&&fromEl.isConnected?spot(fromEl):seatSpot(p);
   h.splice(i,1); air=1; busy=true; if(p===0) fresh.clear();
+  if(p===0&&!statStart){ statStart=true; pghCount('pick2','start'); }
   render();
   fly(cardEl(c),from,spot(document.getElementById('topWrap')),p===0?300:440,p===0?-10:-200,5,()=>{ air=0; land(p,c,called); });
 }
@@ -347,7 +362,7 @@ function land(p,c,called){
     const prev=noteFn; noteFn=()=>(prev?prev()+'  \u00b7  ':'')+(p===0?L().youCheck:L().check(pname(p)));
     const f=document.getElementById('flash'); f.textContent=L().checkWord; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
   }
-  if(!h.length){ over=true; winner=p; players[p].wins++; starter=p; busy=false; render(); if(p===0) confetti(['#ffd23f','#ff4f79','#7ae7c7','#fff6e5']); later(showEnd,p===0?1500:800); return; }
+  if(!h.length){ over=true; winner=p; players[p].wins++; starter=p; if(statStart){ statStart=false; pghCount('pick2',p===0?'win':'loss'); } busy=false; render(); if(p===0) confetti(['#ffd23f','#ff4f79','#7ae7c7','#fff6e5']); later(showEnd,p===0?1500:800); return; }
   advance();
 }
 function drawFor(p){
@@ -355,6 +370,7 @@ function drawFor(p){
   const n=pend>0?pend:1, gap=n>4?115:160; let got=0;
   if(pend>0&&p!==0) hitSeat=p;
   pend=0; busy=true; if(p===0) fresh.clear();
+  if(p===0&&!statStart){ statStart=true; pghCount('pick2','start'); }
   render();
   for(let k=0;k<n;k++) later(()=>{                 // one card at a time from the bank to the player
     fly(backEl(),spot(document.getElementById('deck')),seatSpot(p),340,0,p===0?0:160,()=>{
@@ -554,5 +570,7 @@ window.addEventListener('resize',()=>render());
 applyText(); newMatch();
 window.__p2={get s(){ return {players,deck,pile,suit,pend,skip,miss,turn,busy,over,winner,air}; },play,playable,drawFor,passSkip,aiAct,newGame,setLang};
 </script>
+<!-- Cloudflare Web Analytics: visitor counts for pocketgamehouse.com, no cookies (2026-12-27) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a88815cb8e8946b2825c038175680fea"}'></script>
 </body>
 </html>
