@@ -24,6 +24,10 @@ any card may be the last card.
 
 ## Code notes
 
+- Movement (Robert, 2026-12-26: it must not look robotic): `play` flies the card from the
+  player to the pile and `land` applies it; `drawFor` flies cards one by one from the bank to
+  the player. `air` counts a card in flight, so deck + pile + hands + `air` is always 54.
+
 - Text is in `STR` (English and French) through `L()`; language is `localStorage` `pgh-lang`.
 - `window.__p2` exposes state for tests. The 54 cards must always be in deck + pile + hands.
 - Do not name a top-level variable `top` (it is `window.top`; that broke the first build).
