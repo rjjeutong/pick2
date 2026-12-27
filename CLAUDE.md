@@ -36,3 +36,10 @@ any card may be the last card.
 ## Counts (2026-12-27)
 
 `pghCount('pick2', key)`: `start` (player's first play or pick), `win`, `loss`. See the Ludo repo's `database.rules.json` (`stats`) and pocketgamehouse.com/stats.html. Cloudflare Web Analytics line before `</body>`.
+
+## Next (asked by Robert, 2026-12-27)
+
+- Online play with friends, like Draughts and Ludo: room code, invite link, names, rejoin after a
+  dropped connection, rematch. Reuse the shared Firebase project and the patterns in the Ludo repo
+  (rooms, rules in `Ludo/database.rules.json`). Not started.
+- Sound was offered and not yet asked for.
