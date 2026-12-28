@@ -134,6 +134,22 @@ header h1{
 #suitPick button{font-family:Georgia,serif;font-size:44px;line-height:1;padding:12px 0;border-radius:16px;border:3px solid var(--black);background:#fff;cursor:pointer;color:var(--black)}
 #suitPick button.red{color:var(--red)}
 #suitPick button:active{transform:scale(.96)}
+/* online with friends */
+#netBox input{font:inherit;font-weight:800;font-size:17px;width:100%;padding:11px 14px;border-radius:14px;border:3px solid var(--black);background:#fff;color:var(--black);text-align:center;user-select:text;-webkit-user-select:text;margin-top:8px}
+#netBox .joinrow{display:flex;gap:8px;align-items:center}
+#netBox .joinrow input{flex:1;min-width:0;margin:0;letter-spacing:.3em;font-family:var(--font-display);font-weight:400;font-size:22px}
+#netBox .joinrow .btn{margin:0}
+#netBox .or{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.6;margin:16px 0 8px}
+#netBox .msg{min-height:20px;font-size:14px;font-weight:700;color:var(--teal-2)}
+#netBox .code{font-family:var(--font-display);font-size:54px;letter-spacing:.14em;color:var(--pink);line-height:1.05;text-shadow:3px 3px 0 var(--black)}
+#netBox .sub{font-size:13px;opacity:.7;margin:2px 0 8px}
+.plist{list-style:none;margin:12px 0 4px;padding:0;text-align:left}
+.plist li{padding:9px 12px;border-radius:12px;background:#ece0c8;margin-top:6px;font-weight:800;font-size:15px}
+.btn:disabled{opacity:.35;cursor:default}
+.box .ranks{font-weight:800;color:var(--teal-2)} .box .wait{font-size:14px;font-weight:700;opacity:.75}
+.seat.off{opacity:.55}
+.seat .medal{font-style:normal;font-family:var(--font-display);font-size:17px;background:var(--lemon);color:var(--black);padding:2px 11px;border-radius:99px}
+#hand .outbadge{font-family:var(--font-display);font-size:44px;color:var(--lemon);text-shadow:3px 3px 0 var(--pink);margin-top:calc(var(--ch)*-.52);padding:6px 0 18px}
 </style>
 </head>
 <body>
@@ -141,6 +157,7 @@ header h1{
   <header>
     <a class="iconbtn" id="homeBtn" href="../" aria-label="All games"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2M5.5 9.6V20h4.6v-5.4h3.8V20h4.6V9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <div class="ttl"><h1>PICK 2</h1><small>Whot &middot; Huit am&eacute;ricain</small></div>
+    <button class="iconbtn" id="netBtn" aria-label="Play with friends"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5c.5-3.4 3-5.3 6.2-5.3s5.7 1.9 6.2 5.3"/><circle cx="17.2" cy="9.5" r="2.5"/><path d="M17.5 14.3c2.2.2 3.6 1.7 4 4.2"/></g></svg></button>
     <button class="iconbtn" id="rulesBtn" aria-label="Rules">?</button>
     <button class="iconbtn" id="gearBtn" aria-label="Settings">&#9881;</button>
   </header>
@@ -164,9 +181,9 @@ header h1{
   <div class="ov" id="setOv"><div class="box">
     <h2 data-t="settings"></h2>
     <div class="row"><b data-t="language"></b><div class="seg" id="langSeg"><button data-lang="en">English</button><button data-lang="fr">Fran&ccedil;ais</button></div></div>
-    <div class="row"><b data-t="opponents"></b><div class="seg" id="oppSeg"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div></div>
-    <div class="row"><b data-t="startCards"></b><div class="seg" id="cardSeg"><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button></div></div>
-    <p style="font-size:13px;opacity:.75" data-t="oppNote"></p>
+    <div class="row" id="oppRow"><b data-t="opponents"></b><div class="seg" id="oppSeg"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div></div>
+    <div class="row" id="cardRow"><b data-t="startCards"></b><div class="seg" id="cardSeg"><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button></div></div>
+    <p style="font-size:13px;opacity:.75" id="oppNote" data-t="oppNote"></p>
     <button class="btn alt" id="newBtn" data-t="newGame"></button>
     <button class="btn" id="setDone" data-t="done"></button>
   </div></div>
@@ -174,6 +191,7 @@ header h1{
     <h2 style="text-align:center" data-t="howTitle"></h2><div id="rulesBody"></div>
     <div style="text-align:center"><button class="btn" id="rulesDone" data-t="gotIt"></button></div>
   </div></div>
+  <div class="ov" id="netOv"><div class="box" id="netBox"></div></div>
   <div class="ov" id="askOv"><div class="box">
     <h2 id="askTitle"></h2><p id="askNote"></p>
     <button class="btn alt" id="askNo"></button><button class="btn" id="askYes"></button>
@@ -197,8 +215,9 @@ window.pghCount=function(game,key){
 <script>
 'use strict';
 /* ── Pick 2 ────────────────────────────────────────────────────────────────────────
-   Shedding card game as played in Cameroon, first version (2026-12-26): one player
-   against 1 to 3 computer players. Rules as Robert gave them:
+   Shedding card game as played in Cameroon. First version 2026-12-26 (against 1 to 3
+   computer players); online play with friends and two rule changes 2026-12-28.
+   Rules as Robert gave them:
    - 54 cards (52 and two jokers), five each by default (4 to 7 in Settings, Robert
      2026-12-26), one plain card turned up to start.
    - Known elsewhere as Whot (Nigeria) and huit americain; both names sit under the title.
@@ -210,15 +229,25 @@ window.pghCount=function(game,key){
    - Ace: the next player misses a turn. Aces stack: answer with an ace and it passes
      on; whoever cannot answer misses as many turns as there are aces.
    - Jack: goes on anything and commands a suit.
-   - A joker goes on anything and leaves the suit in force as it was.
-   - First player with no cards wins.
+   - A joker goes on anything. After it, any card of the same colour may follow, not
+     only the suit that was in force (Robert, 2026-12-28). `jk` holds that colour.
+   - The game does not stop at the first player out: it goes on until one player is
+     left holding cards, the loser (Robert, 2026-12-28). `outOrder` is the finishing order.
    Choices of mine, not confirmed by Robert: 7s and jokers answer each other freely;
-   stacked aces cost the same player several turns; any card may be the last card.
-   Text is in STR (English and French); the language is localStorage 'pgh-lang'. */
+   stacked aces cost the same player several turns; any card may be the last card;
+   "the same colour" after a joker is the joker's own colour (one red, one black).
+   Text is in STR (English and French); the language is localStorage 'pgh-lang'.
+
+   Online: see the "Online with friends" section. Every client runs this same engine
+   from the same seed and applies the same list of actions, so `rnd` (not Math.random)
+   must be used for anything that changes the game, and a player is always an index
+   into `players`; `me` is this device's player (0 in a local game). */
 
 const SUITS=['S','H','D','C'], GLYPH={S:'\u2660',H:'\u2665',D:'\u2666',C:'\u2663'};
 const RANK={1:'A',11:'J',12:'Q',13:'K'}, NAMES=['Ngono','Fotso','Mbarga'];
 const isRed=s=>s==='H'||s==='D';
+const cid=c=>c.r===0?(c.red?'XR':'XB'):c.s+c.r;      // a card's name in an online action
+const $=id=>document.getElementById(id);
 
 const STR={
  en:{settings:'Settings',language:'Language',opponents:'Computer players',startCards:'Cards to start',oppNote:'Changing these starts a new game.',check:n=>n+' says check!',youCheck:'You say check!',checkWord:'CHECK!',newGame:'New game',done:'Done',
@@ -229,17 +258,27 @@ const STR={
   plays:n=>n+' is playing\u2026',pick:'Pick',pickN:n=>'Pick '+n,
   picked:(n,k)=>n+' picks '+k,youPicked:k=>'You pick '+k,missed:n=>n+' misses a turn',youMissed:'You miss a turn',
   called:(n,s)=>n+' commands '+s,youCalled:s=>'You command '+s,
-  winYou:'You win!',winOther:n=>n+' wins',wins:'Games won',again:'Play again',
-  leaveT:'Go to the home page?',leaveN:'The game in progress will be lost.',goHome:'Go home',keep:'Keep playing',
+  winYou:'You win!',loseYou:'You lose!',finYou:o=>'You finished '+o,last:'Last',wins:'Games won',again:'Play again',
+  ord:['1st','2nd','3rd'],outNote:(n,o)=>n+' finishes '+o,youOutNote:o=>'You finish '+o,youOut:o=>'You finished '+o+'. The others play on.',
+  leaveT:'Go to the home page?',leaveN:'The game in progress will be lost.',leaveNet:'You can come back and rejoin this game.',goHome:'Go home',keep:'Keep playing',
   newT:'Start a new game?',newN:'The game in progress will be lost.',
+  friends:'Play with friends',namePh:'Your name',create:'Create a game',orJoin:'or join a friend\u2019s game',codePh:'Code',joinBtn:'Join',close:'Close',
+  roomCode:'Room code',share:'Share invite link',copied:'Link copied',startGame:'Start game',need2:'2 to 4 players. Send the code to your friends, then start.',
+  waitHost:n=>'Waiting for '+n+' to start the game',waitNext:n=>'Waiting for '+n+' to start the next game',alone:'Everyone else has left.',
+  leave:'Leave',leaveOnline:'Leave online game',quitT:'Leave the online game?',quitN:'The others carry on without you.',quitHost:'You created this game: leaving closes it for everyone.',
+  connecting:'Connecting\u2026',noServer:'Could not reach the game server. Check your connection and try again.',badCode:'Enter the 4 digits of the room code.',
+  noRoom:'No game with that code.',started:'That game has already started.',full:'That game is full.',closed:'The game was closed.',
+  offline:'You are offline, reconnecting\u2026',rejoinT:'Rejoin your game?',rejoinN:c=>'Game '+c+' is still going.',rejoin:'Rejoin',no:'No',
+  away:'away',hostTag:'host',cardsEach:n=>n+' cards each',player:'Player',shareText:c=>'Join my Pick 2 game. Room code '+c+':',
   suit:{S:'spades',H:'hearts',D:'diamonds',C:'clubs'},
-  rules:['<p><b>Goal.</b> Be the first to get rid of all your cards.</p>',
+  rules:['<p><b>Goal.</b> Get rid of all your cards. The game goes on until one player is left holding cards: that player loses.</p>',
    '<p><b>Your turn.</b> Play a card of the same suit as the top card, or of the same number (that changes the suit). If you cannot or do not want to, tap the pile to pick one card.</p>',
-   '<p><b>7.</b> The next player picks 2. <b>Joker.</b> Goes on anything; the next player picks 4.</p>',
+   '<p><b>7.</b> The next player picks 2. <b>Joker.</b> Goes on anything; the next player picks 4. After a joker, any card of its colour (red or black) can follow.</p>',
    '<p><b>Stacking.</b> Answer a 7 or a joker with a 7 or a joker of your own and the total passes to the next player: 2 + 2 + 4 makes 8.</p>',
    '<p><b>Ace.</b> The next player misses a turn. Answer with an ace and it passes on; whoever cannot answer misses one turn for every ace.</p>',
    '<p><b>Jack.</b> Goes on anything and commands the suit to play next.</p>',
-   '<p><b>Check.</b> A player down to one card warns the table with a check. The game says it for you.</p>']},
+   '<p><b>Check.</b> A player down to one card warns the table with a check. The game says it for you.</p>',
+   '<p><b>With friends.</b> Tap the two-people button, create a game and send the code. 2 to 4 players.</p>']},
  fr:{settings:'R\u00e9glages',language:'Langue',opponents:'Joueurs ordinateur',startCards:'Cartes au d\u00e9part',oppNote:'Ces changements lancent une nouvelle partie.',check:n=>n+' dit check !',youCheck:'Vous dites check !',checkWord:'CHECK !',newGame:'Nouvelle partie',done:'Termin\u00e9',
   howTitle:'Comment jouer',gotIt:'Compris',you:'Vous',callSuit:'Commandez une couleur',cancel:'Annuler',
   yourTurn:'\u00c0 vous : jouez une carte, ou touchez la pioche pour en prendre une',
@@ -248,29 +287,40 @@ const STR={
   plays:n=>n+' joue\u2026',pick:'Pioche',pickN:n=>'Prenez '+n,
   picked:(n,k)=>n+' prend '+k+(k>1?' cartes':' carte'),youPicked:k=>'Vous prenez '+k+(k>1?' cartes':' carte'),missed:n=>n+' passe son tour',youMissed:'Vous passez votre tour',
   called:(n,s)=>n+' commande '+s,youCalled:s=>'Vous commandez '+s,
-  winYou:'Vous gagnez !',winOther:n=>n+' gagne',wins:'Parties gagn\u00e9es',again:'Rejouer',
-  leaveT:"Retour \u00e0 l'accueil ?",leaveN:'La partie en cours sera perdue.',goHome:'Accueil',keep:'Continuer',
+  winYou:'Vous gagnez !',loseYou:'Vous perdez !',finYou:o=>'Vous finissez '+o,last:'Dernier',wins:'Parties gagn\u00e9es',again:'Rejouer',
+  ord:['1er','2e','3e'],outNote:(n,o)=>n+' finit '+o,youOutNote:o=>'Vous finissez '+o,youOut:o=>'Vous avez fini '+o+'. Les autres continuent.',
+  leaveT:"Retour \u00e0 l'accueil ?",leaveN:'La partie en cours sera perdue.',leaveNet:'Vous pourrez revenir et reprendre cette partie.',goHome:'Accueil',keep:'Continuer',
   newT:'Lancer une nouvelle partie ?',newN:'La partie en cours sera perdue.',
+  friends:'Jouer entre amis',namePh:'Votre nom',create:'Cr\u00e9er une partie',orJoin:"ou rejoindre la partie d'un ami",codePh:'Code',joinBtn:'Rejoindre',close:'Fermer',
+  roomCode:'Code de la partie',share:"Partager le lien d'invitation",copied:'Lien copi\u00e9',startGame:'Lancer la partie',need2:'2 \u00e0 4 joueurs. Envoyez le code \u00e0 vos amis, puis lancez.',
+  waitHost:n=>'En attente de '+n+' pour lancer la partie',waitNext:n=>'En attente de '+n+' pour la partie suivante',alone:'Tous les autres sont partis.',
+  leave:'Quitter',leaveOnline:'Quitter la partie en ligne',quitT:'Quitter la partie en ligne ?',quitN:'Les autres continuent sans vous.',quitHost:'Vous avez cr\u00e9\u00e9 cette partie : la quitter la ferme pour tout le monde.',
+  connecting:'Connexion\u2026',noServer:'Serveur de jeu injoignable. V\u00e9rifiez votre connexion et r\u00e9essayez.',badCode:'Entrez les 4 chiffres du code.',
+  noRoom:'Aucune partie avec ce code.',started:'Cette partie a d\u00e9j\u00e0 commenc\u00e9.',full:'Cette partie est compl\u00e8te.',closed:'La partie a \u00e9t\u00e9 ferm\u00e9e.',
+  offline:'Vous \u00eates hors ligne, reconnexion\u2026',rejoinT:'Reprendre votre partie ?',rejoinN:c=>'La partie '+c+' est toujours en cours.',rejoin:'Reprendre',no:'Non',
+  away:'absent',hostTag:'h\u00f4te',cardsEach:n=>n+' cartes chacun',player:'Joueur',shareText:c=>'Rejoins ma partie de Pick 2. Code '+c+' :',
   suit:{S:'pique',H:'c\u0153ur',D:'carreau',C:'tr\u00e8fle'},
-  rules:['<p><b>But.</b> \u00catre le premier \u00e0 se d\u00e9barrasser de toutes ses cartes.</p>',
+  rules:['<p><b>But.</b> Se d\u00e9barrasser de toutes ses cartes. La partie continue jusqu\'\u00e0 ce qu\'un seul joueur ait encore des cartes : il a perdu.</p>',
    "<p><b>Votre tour.</b> Jouez une carte de la m\u00eame couleur que la carte du dessus, ou du m\u00eame chiffre (cela change la couleur). Si vous ne pouvez pas ou ne voulez pas, touchez la pioche pour prendre une carte.</p>",
-   '<p><b>7.</b> Le joueur suivant prend 2 cartes. <b>Joker.</b> Se pose sur tout ; le joueur suivant prend 4 cartes.</p>',
+   '<p><b>7.</b> Le joueur suivant prend 2 cartes. <b>Joker.</b> Se pose sur tout ; le joueur suivant prend 4 cartes. Apr\u00e8s un joker, toute carte de sa couleur (rouge ou noir) peut suivre.</p>',
    '<p><b>Cumul.</b> R\u00e9pondez \u00e0 un 7 ou \u00e0 un joker par un 7 ou un joker et le total passe au joueur suivant : 2 + 2 + 4 font 8.</p>',
    "<p><b>As.</b> Le joueur suivant passe son tour. R\u00e9pondez par un as et cela passe au suivant ; celui qui ne peut pas r\u00e9pondre passe un tour par as.</p>",
    '<p><b>Valet.</b> Se pose sur tout et commande la couleur \u00e0 jouer ensuite.</p>',
-   '<p><b>Check.</b> Un joueur \u00e0 qui il ne reste qu\'une carte pr\u00e9vient la table : check. Le jeu le dit pour vous.</p>']}
+   '<p><b>Check.</b> Un joueur \u00e0 qui il ne reste qu\'une carte pr\u00e9vient la table : check. Le jeu le dit pour vous.</p>',
+   '<p><b>Entre amis.</b> Touchez le bouton aux deux personnages, cr\u00e9ez une partie et envoyez le code. 2 \u00e0 4 joueurs.</p>']}
 };
 let lang='en';
 try{ const s=localStorage.getItem('pgh-lang'); if(s==='fr'||s==='en') lang=s; else if(/^fr/i.test(navigator.language||'')) lang='fr'; }
 catch(e){ if(/^fr/i.test(navigator.language||'')) lang='fr'; }
 const L=()=>STR[lang];
-function setLang(l){ lang=l; try{ localStorage.setItem('pgh-lang',l); }catch(e){} applyText(); render(); if(over) showEnd(); }
+function setLang(l){ lang=l; try{ localStorage.setItem('pgh-lang',l); }catch(e){} applyText(); render(); if(over) showEnd(); if(net.on&&net.screen==='lobby') netLobby(); }
 function applyText(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>{ el.textContent=L()[el.dataset.t]; });
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.lang===lang));
-  document.getElementById('rulesBody').innerHTML=L().rules.join('');
-  document.getElementById('homeBtn').setAttribute('aria-label',lang==='fr'?'Tous les jeux':'All games');
+  $('rulesBody').innerHTML=L().rules.join('');
+  $('homeBtn').setAttribute('aria-label',lang==='fr'?'Tous les jeux':'All games');
+  $('netBtn').setAttribute('aria-label',L().friends);
 }
 
 /* ── State ── */
@@ -278,33 +328,41 @@ let nOpp=1;
 try{ const v=+localStorage.getItem('pick2-opp'); if(v>=1&&v<=3) nOpp=v; }catch(e){}
 let nStart=5;                                   // cards dealt to each player (Settings, 4 to 7)
 try{ const v=+localStorage.getItem('pick2-cards'); if(v>=4&&v<=7) nStart=v; }catch(e){}
-let players=[], deck=[], pile=[], suit='S', pend=0, skip=0, miss=[], turn=0, starter=-1, winner=-1;
+let players=[], deck=[], pile=[], suit='S', jk='', pend=0, skip=0, miss=[], turn=0, starter=-1, winner=-1, loser=-1, outOrder=[];
+let me=0, dealN=5, rnd=Math.random;                // me: my index in players; dealN: cards dealt this game; rnd: seeded online
+let instant=false, ready=false;                    // instant: replaying a game with no movement; ready: waiting for the player on turn to act
 let busy=false, over=false, statusFn=null, statusYou=false, noteFn=null, timers=[];
 let air=0, hitSeat=-1, dealAnim=false, chipKey='';   // air: cards in flight between a hand and the pile
 let statStart=false;                               // this game has been counted as started (see pghCount)
 const fresh=new Set();                             // cards I just picked, shown with a glow
-const later=(fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); };
+const net={on:false,code:'',ref:null,uid:'',room:null,gid:0,applied:0,sending:false,myEl:null,off:false,offT:null,subT:null,subN:-1,connRef:null,screen:'',since:{},resync:0};
+const later=(fn,ms)=>{ if(instant){ fn(); return; } const t=setTimeout(fn,ms); timers.push(t); };
 const clearTimers=()=>{ timers.forEach(clearTimeout); timers=[]; };
-const pname=p=>players[p].human?L().you:players[p].name;
+const pname=p=>p===me?L().you:players[p].name;
+const ord=k=>L().ord[k-1]||(k+'.');
 const topCard=()=>pile[pile.length-1];
-function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const myTurn=()=>turn===me&&ready&&!busy&&!over&&!net.sending;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 
 function newMatch(){
-  players=[{human:true,name:'',hand:[],wins:0}];
-  for(let i=0;i<nOpp;i++) players.push({human:false,name:NAMES[i],hand:[],wins:0});
+  me=0; rnd=Math.random;
+  players=[{ctl:'me',name:'',hand:[],wins:0}];
+  for(let i=0;i<nOpp;i++) players.push({ctl:'ai',name:NAMES[i],hand:[],wins:0});
   starter=-1; newGame();
 }
-function newGame(){
-  clearTimers(); document.getElementById('endOv').classList.remove('show'); hide('suitOv');
-  document.getElementById('fx').innerHTML=''; air=0; hitSeat=-1; fresh.clear(); dealAnim=true; statStart=false;
+function newGame(){ if(net.on) return; dealN=nStart; deal(); }
+function deal(){
+  clearTimers(); $('endOv').classList.remove('show'); hide('suitOv');
+  $('fx').innerHTML=''; air=0; hitSeat=-1; fresh.clear(); dealAnim=true; statStart=false;
   deck=[]; for(const s of SUITS) for(let r=1;r<=13;r++) deck.push({s,r});
   deck.push({s:'X',r:0,red:true},{s:'X',r:0,red:false});
   shuffle(deck);
-  for(const p of players){ p.hand=deck.splice(0,nStart); sortHand(p.hand); }
+  for(const p of players){ p.hand=deck.splice(0,dealN); p.out=0; sortHand(p.hand); }
   const i=deck.findIndex(c=>c.r!==0&&c.r!==1&&c.r!==7&&c.r!==11);   // a plain card starts the pile
-  pile=[deck.splice(i,1)[0]]; suit=topCard().s;
-  pend=0; skip=0; miss=players.map(()=>0); over=false; winner=-1; noteFn=null;
-  turn=starter<0?Math.floor(Math.random()*players.length):starter;
+  pile=[deck.splice(i,1)[0]]; suit=topCard().s; jk='';
+  pend=0; skip=0; miss=players.map(()=>0); over=false; winner=-1; loser=-1; outOrder=[]; noteFn=null; ready=false;
+  turn=starter<0||starter>=players.length?Math.floor(rnd()*players.length):starter;
   step();
 }
 function sortHand(h){ const o=c=>c.r===0?99:SUITS.indexOf(c.s); h.sort((a,b)=>o(a)-o(b)||a.r-b.r); }
@@ -312,6 +370,7 @@ function playable(c){
   if(pend>0) return c.r===7||c.r===0;
   if(skip>0) return c.r===1;
   if(c.r===0||c.r===11) return true;
+  if(jk) return isRed(c.s)===(jk==='R');          // a joker is on top: any card of its colour
   return c.s===suit||c.r===topCard().r;
 }
 function take(p,n){
@@ -328,100 +387,142 @@ function take(p,n){
 /* ── Movement: every card played or picked is seen travelling ── */
 function spot(el){ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; }
 function seatSpot(p){
-  if(p===0){ const r=document.getElementById('hand').getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height*.55,w:60}; }
+  if(p===me){ const r=$('hand').getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height*.55,w:60}; }
   const r=document.querySelector('.seat.'+seatPos(p)+' .backs').getBoundingClientRect(); return {x:r.left+11,y:r.top+15,w:22};
 }
 function backEl(){ const d=document.createElement('div'); d.className='card back'; return d; }
 function fly(el,from,to,ms,rot0,rot1,done){
+  if(instant){ if(done) done(); return; }
   el.style.setProperty('--cw',to.w+'px'); el.style.left=(to.x-to.w/2)+'px'; el.style.top=(to.y-to.w*.71)+'px';
-  document.getElementById('fx').appendChild(el);
+  $('fx').appendChild(el);
   if(el.animate) el.animate([
     {transform:'translate('+(from.x-to.x)+'px,'+(from.y-to.y)+'px) scale('+(from.w/to.w)+') rotate('+rot0+'deg)'},
     {transform:'translate(0,0) scale(1) rotate('+rot1+'deg)'}],{duration:ms,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
   later(()=>{ el.remove(); if(done) done(); },ms);
 }
+/* One action by the player on turn: {k:'p',p,c,s} play card c (s: suit commanded by a jack),
+   {k:'d',p} pick from the pile, {k:'x',p} miss the turn while holding an ace. Returns false
+   when the action does not fit the game as it stands. */
+function perform(a,el){
+  if(!ready||over||!a||a.p!==turn) return false;
+  const p=a.p;
+  if(a.k==='p'){
+    const c=players[p].hand.find(x=>cid(x)===a.c); if(!c||!playable(c)) return false;
+    ready=false; play(p,c,SUITS.includes(a.s)?a.s:undefined,el);
+  }
+  else if(a.k==='d'){ if(skip>0) return false; ready=false; drawFor(p); }
+  else if(a.k==='x'){ if(!(skip>0)) return false; ready=false; passSkip(p); }
+  else return false;
+  return true;
+}
+function submit(a,el){ if(net.on) netSend(a,el); else perform(a,el); }
 function play(p,c,called,fromEl){
-  const h=players[p].hand, i=h.indexOf(c); if(i<0||!playable(c)||air) return;
-  const from=fromEl&&fromEl.isConnected?spot(fromEl):seatSpot(p);
-  h.splice(i,1); air=1; busy=true; if(p===0) fresh.clear();
-  if(p===0&&!statStart){ statStart=true; pghCount('pick2','start'); }
+  const h=players[p].hand, i=h.indexOf(c);
+  const from=instant?null:(fromEl&&fromEl.isConnected?spot(fromEl):seatSpot(p));
+  h.splice(i,1); air=1; busy=true; if(p===me) fresh.clear();
+  if(p===me&&!statStart&&!net.on){ statStart=true; pghCount('pick2','start'); }
+  if(instant){ air=0; land(p,c,called); return; }
   render();
-  fly(cardEl(c),from,spot(document.getElementById('topWrap')),p===0?300:440,p===0?-10:-200,5,()=>{ air=0; land(p,c,called); });
+  fly(cardEl(c),from,spot($('topWrap')),p===me?300:440,p===me?-10:-200,5,()=>{ air=0; land(p,c,called); });
 }
 function land(p,c,called){
   const h=players[p].hand;
   pile.push(c); noteFn=null;
-  if(c.r===0) pend+=4;
+  if(c.r===0){ pend+=4; jk=c.red?'R':'B'; }
   else{
-    suit=c.s;
+    suit=c.s; jk='';
     if(c.r===7) pend+=2;
     if(c.r===1) skip+=1;
-    if(c.r===11){ suit=called||c.s; const s=suit; noteFn=()=>p===0?L().youCalled(L().suit[s]):L().called(pname(p),L().suit[s]); }
+    if(c.r===11){ suit=called||c.s; const s=suit; noteFn=()=>p===me?L().youCalled(L().suit[s]):L().called(pname(p),L().suit[s]); }
   }
   if(h.length===1){                               // one card left: warn the table
-    const prev=noteFn; noteFn=()=>(prev?prev()+'  \u00b7  ':'')+(p===0?L().youCheck:L().check(pname(p)));
-    const f=document.getElementById('flash'); f.textContent=L().checkWord; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    const prev=noteFn; noteFn=()=>(prev?prev()+'  \u00b7  ':'')+(p===me?L().youCheck:L().check(pname(p)));
+    if(!instant){ const f=$('flash'); f.textContent=L().checkWord; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   }
-  if(!h.length){ over=true; winner=p; players[p].wins++; starter=p; if(statStart){ statStart=false; pghCount('pick2',p===0?'win':'loss'); } busy=false; render(); if(p===0) confetti(['#ffd23f','#ff4f79','#7ae7c7','#fff6e5']); later(showEnd,p===0?1500:800); return; }
+  if(!h.length){ goOut(p); if(over) return; }
   advance();
 }
+/* A player with no cards left is out, in finishing order. The game ends when one player is left. */
+function goOut(p){
+  outOrder.push(p); const rank=outOrder.length; players[p].out=rank;
+  if(rank===1){ winner=p; players[p].wins++; starter=p; }
+  const left=players.filter(x=>!x.out);
+  if(p===me){
+    if(statStart){ statStart=false; pghCount('pick2',rank===1?'win':'mid'); }
+    if(rank===1&&!instant) confetti(['#ffd23f','#ff4f79','#7ae7c7','#fff6e5']);
+  }
+  if(left.length===1){
+    loser=players.indexOf(left[0]); over=true; busy=false; ready=false; statusFn=null;
+    if(loser===me&&statStart){ statStart=false; pghCount('pick2','loss'); }
+    if(net.on&&!instant&&isHost()) pghCount('pick2','end_online');
+    render(); later(showEnd,winner===me?1500:900); return;
+  }
+  noteFn=()=>p===me?L().youOutNote(ord(rank)):L().outNote(pname(p),ord(rank));
+}
 function drawFor(p){
-  if(air) return;
   const n=pend>0?pend:1, gap=n>4?115:160; let got=0;
-  if(pend>0&&p!==0) hitSeat=p;
-  pend=0; busy=true; if(p===0) fresh.clear();
-  if(p===0&&!statStart){ statStart=true; pghCount('pick2','start'); }
+  if(pend>0&&p!==me) hitSeat=p;
+  pend=0; busy=true; if(p===me) fresh.clear();
+  if(p===me&&!statStart&&!net.on){ statStart=true; pghCount('pick2','start'); }
   render();
   for(let k=0;k<n;k++) later(()=>{                 // one card at a time from the bank to the player
-    fly(backEl(),spot(document.getElementById('deck')),seatSpot(p),340,0,p===0?0:160,()=>{
+    fly(backEl(),instant?null:spot($('deck')),instant?null:seatSpot(p),340,0,p===me?0:160,()=>{
       const before=players[p].hand.slice();
-      if(take(p,1)){ got++; if(p===0) players[0].hand.forEach(c=>{ if(!before.includes(c)) fresh.add(c); }); }
-      render();
+      if(take(p,1)){ got++; if(p===me) players[me].hand.forEach(c=>{ if(!before.includes(c)) fresh.add(c); }); }
+      if(!instant) render();
     });
   },k*gap);
   later(()=>{
     hitSeat=-1; const g=got;
-    noteFn=()=>p===0?L().youPicked(g):L().picked(pname(p),g);
+    noteFn=()=>p===me?L().youPicked(g):L().picked(pname(p),g);
     advance();
   },(n-1)*gap+340+260);
 }
 function passSkip(p){
   miss[p]+=skip-1; skip=0;
-  noteFn=()=>p===0?L().youMissed:L().missed(pname(p));
+  noteFn=()=>p===me?L().youMissed:L().missed(pname(p));
   advance();
 }
+function nextIn(p){ let q=p; do{ q=(q+1)%players.length; }while(players[q].out&&q!==p); return q; }
 function advance(){
-  turn=(turn+1)%players.length;
+  turn=nextIn(turn);
   if(miss[turn]>0){
     miss[turn]--; const p=turn;
-    noteFn=()=>p===0?L().youMissed:L().missed(pname(p));
-    busy=true; statusFn=null; render(); later(advance,950); return;
+    noteFn=()=>p===me?L().youMissed:L().missed(pname(p));
+    busy=true; statusFn=null; if(!instant) render(); later(advance,950); return;
   }
   step();
 }
 function step(){
   if(over) return;
   busy=false;
-  const p=turn;
-  if(players[p].human){
-    const can=players[0].hand.some(playable);
-    if(skip>0&&!can){ busy=true; statusFn=()=>L().youMissed; statusYou=true; render(); later(()=>passSkip(0),1000); return; }
+  const p=turn, pl=players[p];
+  if(skip>0&&!pl.hand.some(playable)){              // no ace to answer with: the turn is missed without asking
+    busy=true; statusYou=p===me; statusFn=()=>p===me?L().youMissed:L().missed(pname(p));
+    if(!instant) render(); later(()=>passSkip(p),1000); return;
+  }
+  ready=true;
+  if(p===me){
+    const can=pl.hand.some(playable);
     statusYou=true;
     statusFn=()=>skip>0?L().yourSkip:pend>0?(can?L().yourPend(pend):L().yourPendNo(pend)):L().yourTurn;
-    render();
   } else {
-    busy=true; statusYou=false; statusFn=()=>L().plays(pname(p)); render();
-    later(()=>aiAct(p),650+Math.random()*750);
+    statusYou=false; statusFn=()=>players[me].out?L().youOut(ord(players[me].out)):L().plays(pname(p));
+    if(pl.ctl==='ai'){ const quick=players[me].out; later(()=>aiAct(p),(quick?300:650)+Math.random()*(quick?300:750)); }
   }
+  if(instant) return;
+  render();
+  if(net.on){ netPump(); netSub(); }
 }
 
 /* ── Computer player: keeps jacks and jokers back, hits the next player when they are nearly out ── */
 function aiAct(p){
+  if(!ready||over||turn!==p) return;
   const h=players[p].hand, opts=h.filter(playable);
-  if(!opts.length){ if(skip>0) passSkip(p); else drawFor(p); return; }
-  if(pend>0){ play(p,opts.find(c=>c.r===7)||opts[0]); return; }
-  if(skip>0){ play(p,opts[0]); return; }
-  const next=players[(p+1)%players.length].hand.length, danger=next<=2;
+  if(!opts.length){ submit({k:skip>0?'x':'d',p}); return; }
+  if(pend>0){ submit({k:'p',p,c:cid(opts.find(c=>c.r===7)||opts[0])}); return; }
+  if(skip>0){ submit({k:'p',p,c:cid(opts[0])}); return; }
+  const next=players[nextIn(p)].hand.length, danger=next<=2;
   const count=s=>h.filter(c=>c.s===s).length;
   let best=null, bs=-1;
   for(const c of opts){
@@ -435,12 +536,13 @@ function aiAct(p){
     sc+=Math.random()*.5;
     if(sc>bs){ bs=sc; best=c; }
   }
-  let called;
+  const a={k:'p',p,c:cid(best)};
   if(best.r===11){
-    const rest=h.filter(c=>c!==best&&c.r!==0); called=best.s; let m=-1;
+    const rest=h.filter(c=>c!==best&&c.r!==0); let called=best.s, m=-1;
     for(const s of SUITS){ const k=rest.filter(c=>c.s===s).length; if(k>m){ m=k; called=s; } }
+    a.s=called;
   }
-  play(p,best,called);
+  submit(a);
 }
 
 /* ── Screen ── */
@@ -455,39 +557,44 @@ function cardEl(c){
   }
   return d;
 }
-function seatPos(p){ const n=players.length; if(n===2) return 'top'; if(n===3) return p===1?'left':'right'; return ['','left','top','right'][p]; }
+function seatPos(p){ const n=players.length, k=(p-me+n)%n; if(n===2) return 'top'; if(n===3) return k===1?'left':'right'; return ['','left','top','right'][k]; }
 let shownTop=null;
 function render(){
-  const seats=document.getElementById('seats'); seats.innerHTML='';
+  if(!players.length) return;
+  const seats=$('seats'); seats.innerHTML='';
   players.forEach((pl,p)=>{
-    if(p===0) return;
-    const d=document.createElement('div'); d.className='seat '+seatPos(p)+(p===turn&&!over?' turn':'')+(p===hitSeat?' hit':'');
+    if(p===me) return;
+    const gone=net.on&&absent(p);
+    const d=document.createElement('div'); d.className='seat '+seatPos(p)+(p===turn&&!over?' turn':'')+(p===hitSeat?' hit':'')+(gone?' off':'');
     let b=''; for(let i=0;i<Math.min(pl.hand.length,6);i++) b+='<b></b>';
-    d.innerHTML='<span></span><div class="backs">'+b+'<em>'+pl.hand.length+'</em></div>'+(pl.hand.length===1?'<span class="tag">CHECK</span>':''); d.firstChild.textContent=pl.name; seats.appendChild(d);
+    d.innerHTML='<span></span><div class="backs">'+(pl.out?'<i class="medal">'+ord(pl.out)+'</i>':b+'<em>'+pl.hand.length+'</em>')+'</div>'+(pl.hand.length===1?'<span class="tag">CHECK</span>':'');
+    d.firstChild.textContent=pl.name+(gone?' ('+L().away+')':''); seats.appendChild(d);
   });
-  const myTurn=turn===0&&!busy&&!over;
-  const dk=document.getElementById('deck');
-  dk.classList.toggle('can',myTurn&&skip===0);
-  document.getElementById('deckLabel').textContent=pend>0?L().pickN(pend):L().pick;
-  const tw=document.getElementById('topWrap');
+  const mt=myTurn();
+  const dk=$('deck');
+  dk.classList.toggle('can',mt&&skip===0);
+  $('deckLabel').textContent=pend>0?L().pickN(pend):L().pick;
+  const tw=$('topWrap');
   if(shownTop!==topCard()){ tw.innerHTML=''; tw.appendChild(cardEl(topCard())); shownTop=topCard(); }
-  const ch=document.getElementById('chips'); ch.innerHTML='';
-  const ck=(topCard().r===0||topCard().r===11?suit:'')+'/'+pend+'/'+skip, popNow=ck!==chipKey; chipKey=ck;
-  if(topCard().r===0||topCard().r===11){ const s=document.createElement('div'); s.className='chip'+(isRed(suit)?' red':''); s.textContent=GLYPH[suit]; ch.appendChild(s); }
+  const ch=$('chips'); ch.innerHTML='';
+  const ck=(jk||(topCard().r===11?suit:''))+'/'+pend+'/'+skip, popNow=ck!==chipKey; chipKey=ck;
+  if(jk){ const s=document.createElement('div'); s.className='chip'+(jk==='R'?' red':''); s.textContent=jk==='R'?GLYPH.H+GLYPH.D:GLYPH.S+GLYPH.C; ch.appendChild(s); }
+  else if(topCard().r===11){ const s=document.createElement('div'); s.className='chip'+(isRed(suit)?' red':''); s.textContent=GLYPH[suit]; ch.appendChild(s); }
   if(pend>0){ const s=document.createElement('div'); s.className='chip pend'; s.textContent='+'+pend; ch.appendChild(s); }
   if(skip>0){ const s=document.createElement('div'); s.className='chip skip'; s.textContent='A \u00d7'+skip; ch.appendChild(s); }
   if(popNow) [...ch.children].forEach(x=>x.classList.add('pop'));
-  document.getElementById('note').textContent=noteFn?noteFn():'';
-  const st=document.getElementById('status'); st.textContent=statusFn?statusFn():''; st.classList.toggle('you',statusYou);
-  const pr=document.getElementById('passRow'); pr.innerHTML='';
-  if(myTurn&&skip>0){ const b=document.createElement('button'); b.className='btn small'; b.textContent=L().missBtn; b.onclick=()=>{ if(turn===0&&!busy&&!over&&skip>0) passSkip(0); }; pr.appendChild(b); }
-  const hd=document.getElementById('hand'), mine=players[0].hand, n=mine.length;
-  const W=Math.min(document.getElementById('app').clientWidth,500);
+  $('note').textContent=noteFn?noteFn():'';
+  const st=$('status'); st.textContent=net.on&&net.off?L().offline:(statusFn?statusFn():''); st.classList.toggle('you',statusYou&&!(net.on&&net.off));
+  const pr=$('passRow'); pr.innerHTML='';
+  if(mt&&skip>0){ const b=document.createElement('button'); b.className='btn small'; b.textContent=L().missBtn; b.onclick=()=>{ if(myTurn()&&skip>0) submit({k:'x',p:me}); }; pr.appendChild(b); }
+  const hd=$('hand'), mine=players[me].hand, n=mine.length;
+  const W=Math.min($('app').clientWidth,500);
   hd.style.setProperty('--cw',Math.round(n<=6?Math.min(80,W*.18):n<=14?Math.min(66,W*.165):Math.min(56,W*.14))+'px');
   hd.innerHTML=''; hd.classList.toggle('deal',dealAnim);
+  if(players[me].out){ const m=document.createElement('div'); m.className='outbadge'; m.textContent=ord(players[me].out); hd.appendChild(m); }
   mine.forEach((c,k)=>{
     const el=cardEl(c);
-    if(myTurn) el.classList.add(playable(c)?'can':'no');
+    if(mt) el.classList.add(playable(c)?'can':'no');
     if(fresh.has(c)) el.classList.add('fresh');
     if(dealAnim) el.style.animationDelay=(k*70)+'ms';
     el.addEventListener('click',()=>humanPlay(c,el));
@@ -496,33 +603,43 @@ function render(){
   dealAnim=false;
 }
 function humanPlay(c,el){
-  if(turn!==0||busy||over||!playable(c)) return;
-  if(c.r===11&&players[0].hand.length>1){
-    const sp=document.getElementById('suitPick'); sp.innerHTML='';
+  if(!myTurn()||!playable(c)) return;
+  if(c.r===11&&players[me].hand.length>1){
+    const sp=$('suitPick'); sp.innerHTML='';
     for(const s of SUITS){
       const b=document.createElement('button'); b.textContent=GLYPH[s]; if(isRed(s)) b.className='red';
       b.setAttribute('aria-label',L().suit[s]);
-      b.onclick=()=>{ hide('suitOv'); if(turn===0&&!busy&&!over) play(0,c,s,el); };
+      b.onclick=()=>{ hide('suitOv'); if(myTurn()) submit({k:'p',p:me,c:cid(c),s},el); };
       sp.appendChild(b);
     }
     show('suitOv'); return;
   }
-  play(0,c,undefined,el);
+  submit({k:'p',p:me,c:cid(c)},el);
 }
-document.getElementById('suitCancel').onclick=()=>hide('suitOv');
-document.getElementById('deck').onclick=()=>{ if(turn===0&&!busy&&!over&&skip===0) drawFor(0); };
+$('suitCancel').onclick=()=>hide('suitOv');
+$('deck').onclick=()=>{ if(myTurn()&&skip===0) submit({k:'d',p:me}); };
 
 function showEnd(){
-  const box=document.getElementById('endBox'), t=L();
-  box.innerHTML='<h2></h2><p style="font-weight:800"></p><p></p><button class="btn" id="endBtn"></button>';
-  box.querySelector('h2').textContent=winner===0?t.winYou:t.winOther(pname(winner));
-  const ps=box.querySelectorAll('p'); ps[0].textContent=t.wins; ps[1].textContent=players.map((pl,p)=>pname(p)+' '+pl.wins).join('  \u00b7  ');
-  const b=document.getElementById('endBtn'); b.textContent=t.again; b.onclick=newGame;
-  document.getElementById('endOv').classList.add('show');
+  const box=$('endBox'), t=L();
+  box.innerHTML='<h2></h2><p class="ranks"></p><p style="font-weight:800"></p><p></p><p class="wait"></p><div id="endBtns"></div>';
+  box.querySelector('h2').textContent=winner===me?t.winYou:loser===me?t.loseYou:t.finYou(ord(players[me].out));
+  const ps=box.querySelectorAll('p');
+  ps[0].textContent=outOrder.map((p,k)=>ord(k+1)+' '+pname(p)).concat(loser>=0?[t.last+' '+pname(loser)]:[]).join('  \u00b7  ');
+  ps[1].textContent=t.wins; ps[2].textContent=players.map((pl,p)=>pname(p)+' '+pl.wins).join('  \u00b7  ');
+  const bt=$('endBtns'), mk=(txt,cls,fn)=>{ const b=document.createElement('button'); b.className=cls; b.textContent=txt; b.onclick=fn; bt.appendChild(b); return b; };
+  if(net.on){
+    const r=net.room||{}, stay=(r.game&&r.game.players||[]).filter(x=>!(r.left&&r.left[x.uid]));
+    mk(t.leave,'btn alt',netAskQuit);
+    if(stay.length<2) ps[3].textContent=t.alone;
+    else if(isHost()) mk(t.again,'btn',hostStart);
+    else{ const h=stay.find(x=>x.uid===r.host); ps[3].textContent=t.waitNext(h&&h.name||t.player); }
+  }
+  else mk(t.again,'btn',newGame);
+  $('endOv').classList.add('show');
 }
 
 function confetti(colors){
-  const box=document.getElementById('confetti'); box.innerHTML='';
+  const box=$('confetti'); box.innerHTML='';
   for(let i=0;i<46;i++){
     const d=document.createElement('i');
     d.style.left=(Math.random()*100)+'%'; d.style.background=colors[i%colors.length];
@@ -533,42 +650,265 @@ function confetti(colors){
 }
 
 /* ── Buttons ── */
-function show(id){ document.getElementById(id).classList.add('show'); }
-function hide(id){ document.getElementById(id).classList.remove('show'); }
-let askFn=null;
-function ask(title,note,yes,no,fn){
-  document.getElementById('askTitle').textContent=title; document.getElementById('askNote').textContent=note;
-  document.getElementById('askYes').textContent=yes; document.getElementById('askNo').textContent=no; askFn=fn; show('askOv');
+function show(id){ $(id).classList.add('show'); }
+function hide(id){ $(id).classList.remove('show'); }
+let askFn=null, askNoFn=null;
+function ask(title,note,yes,no,fn,noFn){            // no==='' shows a single button
+  $('askTitle').textContent=title; $('askNote').textContent=note;
+  $('askYes').textContent=yes; $('askNo').textContent=no; $('askNo').style.display=no?'':'none'; askFn=fn; askNoFn=noFn||null; show('askOv');
 }
-document.getElementById('askYes').onclick=()=>{ hide('askOv'); const f=askFn; askFn=null; if(f) f(); };
-document.getElementById('askNo').onclick=()=>{ hide('askOv'); askFn=null; };
-const inProgress=()=>!over&&pile.length>1;
-document.getElementById('gearBtn').onclick=()=>{ markOpp(); markCards(); show('setOv'); };
-document.getElementById('setDone').onclick=()=>hide('setOv');
-document.getElementById('rulesBtn').onclick=()=>show('rulesOv');
-document.getElementById('rulesDone').onclick=()=>hide('rulesOv');
-document.getElementById('newBtn').onclick=()=>{ hide('setOv'); if(inProgress()) ask(L().newT,L().newN,L().newGame,L().keep,newGame); else newGame(); };
-document.getElementById('homeBtn').addEventListener('click',e=>{
+$('askYes').onclick=()=>{ hide('askOv'); const f=askFn; askFn=askNoFn=null; if(f) f(); };
+$('askNo').onclick=()=>{ hide('askOv'); const f=askNoFn; askFn=askNoFn=null; if(f) f(); };
+const inProgress=()=>!over&&(pile.length>1||(net.on&&net.gid>0));
+$('gearBtn').onclick=()=>{
+  markOpp(); markCards();
+  ['oppRow','cardRow','oppNote'].forEach(id=>{ $(id).style.display=net.on?'none':''; });
+  $('newBtn').textContent=net.on?L().leaveOnline:L().newGame;
+  show('setOv');
+};
+$('setDone').onclick=()=>hide('setOv');
+$('rulesBtn').onclick=()=>show('rulesOv');
+$('rulesDone').onclick=()=>hide('rulesOv');
+$('newBtn').onclick=()=>{ hide('setOv'); if(net.on){ netAskQuit(); return; } if(inProgress()) ask(L().newT,L().newN,L().newGame,L().keep,newGame); else newGame(); };
+$('homeBtn').addEventListener('click',e=>{
   if(!inProgress()) return;
-  e.preventDefault(); ask(L().leaveT,L().leaveN,L().goHome,L().keep,()=>{ location.href='../'; });
+  e.preventDefault(); ask(L().leaveT,net.on?L().leaveNet:L().leaveN,L().goHome,L().keep,()=>{ location.href='../'; });
 });
 document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 function markOpp(){ document.querySelectorAll('#oppSeg button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===nOpp)); }
 document.querySelectorAll('#oppSeg button').forEach(b=>b.onclick=()=>{
-  const n=+b.dataset.n; if(n===nOpp) return;
+  const n=+b.dataset.n; if(n===nOpp||net.on) return;
   nOpp=n; try{ localStorage.setItem('pick2-opp',n); }catch(e){}
   markOpp(); hide('setOv'); newMatch();
 });
 function markCards(){ document.querySelectorAll('#cardSeg button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===nStart)); }
 document.querySelectorAll('#cardSeg button').forEach(b=>b.onclick=()=>{
-  const n=+b.dataset.n; if(n===nStart) return;
+  const n=+b.dataset.n; if(n===nStart||net.on) return;
   nStart=n; try{ localStorage.setItem('pick2-cards',n); }catch(e){}
   markCards(); hide('setOv'); newGame();
 });
 window.addEventListener('resize',()=>render());
 
+/* ── Online with friends (2026-12-28) ──────────────────────────────────────────────
+   Same Firebase project as Draughts and Ludo, anonymous sign-in, loaded only when a
+   player opens this screen. A room is rooms/p2-<4 digits>:
+     host, createdAt, status (waiting | playing | abandoned), cards
+     seats/<uid> = {name, ts}          who is in the lobby (first four by ts play)
+     game = {id, seed, cards, players:[{uid,name}], wins:[], first}   written by the host
+     acts/g<id>/<n> = {k, p, c, s, uid, ts}   action number n of game id, see perform()
+     presence/<uid> = {on, ts}, left/<uid> = true
+   Nothing else is stored: every client deals from `seed` and applies the actions in
+   order, so a reload or a rejoin rebuilds the game by replaying them (netStart).
+   An action is written with a transaction on its number, so two devices can never
+   both write action n. The host's device plays for a player who left or has been
+   offline for 15 seconds (netSub). The host leaving closes the room.
+   The hands can be worked out from the seed by someone who reads the database:
+   fine between friends, not for strangers or stakes. No rules change was needed:
+   rooms not starting with ludo- are open to any signed-in player, like Draughts. */
+const FB={apiKey:'AIzaSyDpS2_uKDB0XGqw25hH1fiKG5YM7X2AIS0',authDomain:'checkers-online-351e3.firebaseapp.com',
+  databaseURL:'https://checkers-online-351e3-default-rtdb.firebaseio.com',projectId:'checkers-online-351e3',
+  storageBucket:'checkers-online-351e3.firebasestorage.app',messagingSenderId:'55085072845',appId:'1:55085072845:web:c38767e6b301a598cac484'};
+const ROOM_PFX='p2-', ROOM_STORE='pick2-room', NAME_STORE='pgh-name', ROOM_TTL=24*3600*1000, GAME='pick2';
+let fbReady=null;
+function loadFb(){
+  if(fbReady) return fbReady;
+  const add=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+  const base='https://www.gstatic.com/firebasejs/10.12.0/firebase-';
+  fbReady=(window.firebase&&firebase.database?Promise.resolve():add(base+'app-compat.js').then(()=>Promise.all([add(base+'database-compat.js'),add(base+'auth-compat.js')])))
+    .then(()=>{ if(!firebase.apps.length) firebase.initializeApp(FB); return firebase.auth().signInAnonymously(); })
+    .then(r=>{ net.uid=r.user.uid; });
+  fbReady.catch(()=>{ fbReady=null; });
+  return fbReady;
+}
+const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+const roomRef=code=>firebase.database().ref('rooms/'+ROOM_PFX+code);
+const isHost=()=>!!(net.room&&net.room.host===net.uid);
+function savedName(){ try{ return localStorage.getItem(NAME_STORE)||localStorage.getItem('checkers-name')||''; }catch(e){ return ''; } }
+function readName(){ const el=$('nmName'), v=(el?el.value:savedName()).trim().slice(0,16); try{ localStorage.setItem(NAME_STORE,v); }catch(e){} return v; }
+function netMsg(m){ const el=$('netMsg'); if(el) el.textContent=m||''; }
+function seatList(r){ return Object.keys(r.seats||{}).map(u=>({uid:u,name:r.seats[u].name||'',ts:r.seats[u].ts||0})).sort((a,b)=>a.ts-b.ts||(a.uid<b.uid?-1:1)).slice(0,4); }
+function absent(p){ const r=net.room, u=players[p]&&players[p].uid; if(!r||!u||u===net.uid) return false; return !!(r.left&&r.left[u])||!(r.presence&&r.presence[u]&&r.presence[u].on); }
+
+function netMenu(msg,code){
+  net.screen='menu'; const t=L(), b=$('netBox');
+  b.innerHTML='<h2></h2><input id="nmName" maxlength="16" autocomplete="off"><button class="btn" id="nmCreate"></button>'+
+    '<p class="or"></p><div class="joinrow"><input id="nmCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button class="btn" id="nmJoin"></button></div>'+
+    '<p class="msg" id="netMsg"></p><button class="btn alt" id="nmClose"></button>';
+  b.querySelector('h2').textContent=t.friends; b.querySelector('.or').textContent=t.orJoin;
+  $('nmName').placeholder=t.namePh; $('nmName').value=savedName(); $('nmCode').placeholder=t.codePh; if(code) $('nmCode').value=code;
+  $('nmCreate').textContent=t.create; $('nmJoin').textContent=t.joinBtn; $('nmClose').textContent=t.close;
+  $('nmCreate').onclick=netCreate; $('nmJoin').onclick=()=>netJoin($('nmCode').value.trim());
+  $('nmClose').onclick=()=>hide('netOv');
+  netMsg(msg); show('netOv');
+}
+async function netCreate(){
+  const name=readName(); netMsg(L().connecting);
+  try{ await loadFb(); }catch(e){ netMsg(L().noServer); return; }
+  for(let i=0;i<12;i++){
+    const code=String(1000+Math.floor(Math.random()*9000)), ref=roomRef(code), seats={}; seats[net.uid]={name,ts:TS()};
+    let res;
+    try{ res=await ref.transaction(cur=>{ if(cur===null||cur.status==='abandoned'||!cur.createdAt||Date.now()-cur.createdAt>ROOM_TTL) return {host:net.uid,createdAt:TS(),status:'waiting',cards:nStart,seats}; }); }
+    catch(e){ netMsg(L().noServer); return; }
+    if(res.committed){ netEnter(code,ref); return; }
+  }
+  netMsg(L().noServer);
+}
+async function netJoin(code){
+  if(!/^\d{4}$/.test(code)){ netMsg(L().badCode); return; }
+  const name=readName(); netMsg(L().connecting);
+  let ref, r;
+  try{ await loadFb(); ref=roomRef(code); r=(await ref.get()).val(); }catch(e){ netMsg(L().noServer); return; }
+  if(!r||r.status==='abandoned'||!r.createdAt||Date.now()-r.createdAt>ROOM_TTL){ netMsg(L().noRoom); return; }
+  const inGame=!!(r.game&&(r.game.players||[]).some(x=>x.uid===net.uid));
+  try{
+    if(r.status==='playing'){ if(!inGame){ netMsg(L().started); return; } await ref.child('left/'+net.uid).remove(); }
+    else if(!(r.seats&&r.seats[net.uid])){
+      if(Object.keys(r.seats||{}).length>=4){ netMsg(L().full); return; }
+      await ref.child('seats/'+net.uid).set({name,ts:TS()});
+    }
+  }catch(e){ netMsg(L().noServer); return; }
+  netEnter(code,ref);
+}
+function netEnter(code,ref){
+  Object.assign(net,{on:true,code,ref,room:null,gid:0,applied:0,sending:false,off:false,since:{},resync:0});
+  try{ localStorage.setItem(ROOM_STORE,code); }catch(e){}
+  clearTimers(); ready=false; busy=true; hide('endOv'); hide('suitOv');      // the local game stops here
+  net.connRef=firebase.database().ref('.info/connected');
+  net.connRef.on('value',s=>{
+    clearTimeout(net.offT);
+    if(s.val()){
+      net.off=false;
+      if(net.on){ const pr=net.ref.child('presence/'+net.uid); pr.onDisconnect().set({on:false,ts:TS()}).then(()=>pr.set({on:true,ts:TS()})).catch(()=>{}); }
+    } else net.offT=setTimeout(()=>{ net.off=true; render(); },2500);
+    render();
+  });
+  ref.on('value',netRoom);
+  netLobby();
+}
+function netRoom(snap){
+  if(!net.on) return;
+  const r=snap.val(); net.room=r;
+  if(!r||r.status==='abandoned'){ netQuit(false,L().closed); return; }
+  const pr=r.presence||{};
+  for(const u in pr){ if(pr[u]&&pr[u].on) delete net.since[u]; else if(!net.since[u]) net.since[u]=Date.now(); }
+  if(r.status==='waiting'){
+    if(!(r.seats&&r.seats[net.uid])){ netQuit(false,L().closed); return; }
+    netLobby(); return;
+  }
+  if(r.status==='playing'&&r.game){
+    if(r.game.id!==net.gid) netStart(r.game);
+    else{ render(); if(over) showEnd(); netPump(); netSub(); }
+  }
+}
+function netLobby(){
+  net.screen='lobby'; const r=net.room, t=L(), b=$('netBox');
+  if(!r){ b.innerHTML='<h2></h2><p class="msg"></p>'; b.querySelector('h2').textContent=t.friends; b.querySelector('p').textContent=t.connecting; show('netOv'); return; }
+  const list=seatList(r), host=isHost(), hn=(list.find(x=>x.uid===r.host)||{}).name||t.player;
+  b.innerHTML='<h2></h2><div class="code"></div><p class="sub"></p><button class="btn small" id="nlShare"></button><ul class="plist"></ul><p class="msg" id="netMsg"></p><div id="nlBtns"></div>';
+  b.querySelector('h2').textContent=t.roomCode; b.querySelector('.code').textContent=net.code; b.querySelector('.sub').textContent=t.cardsEach(r.cards||5);
+  const ul=b.querySelector('ul');
+  list.forEach((x,k)=>{ const li=document.createElement('li'); li.textContent=(x.name||t.player+' '+(k+1))+(x.uid===net.uid?' ('+t.you+')':'')+(x.uid===r.host?' \u00b7 '+t.hostTag:''); ul.appendChild(li); });
+  $('nlShare').textContent=t.share; $('nlShare').onclick=netShare;
+  const bt=$('nlBtns'), mk=(txt,cls,fn)=>{ const x=document.createElement('button'); x.className=cls; x.textContent=txt; x.onclick=fn; bt.appendChild(x); return x; };
+  mk(t.leave,'btn alt',()=>netQuit(true));
+  if(host){ const s=mk(t.startGame,'btn',hostStart); s.disabled=list.length<2; netMsg(t.need2); }
+  else netMsg(t.waitHost(hn));
+  show('netOv');
+}
+async function netShare(){
+  const url=location.origin+location.pathname+'?room='+net.code;
+  try{
+    if(navigator.share){ await navigator.share({title:'Pick 2',text:L().shareText(net.code),url}); return; }
+    await navigator.clipboard.writeText(url); netMsg(L().copied);
+  }catch(e){ if(!e||e.name!=='AbortError') netMsg(url); }
+}
+/* The host deals: first game from the lobby, later games with whoever has not left. */
+function hostStart(){
+  const r=net.room; if(!r||!isHost()) return;
+  const prev=r.game;
+  const list=prev?(prev.players||[]).filter(x=>!(r.left&&r.left[x.uid])):seatList(r).map(x=>({uid:x.uid,name:x.name}));
+  if(list.length<2) return;
+  const was=u=>players.findIndex(q=>q.uid===u);
+  const wins=list.map(x=>prev&&was(x.uid)>=0?players[was(x.uid)].wins:0);
+  const first=prev&&winner>=0?list.findIndex(x=>x.uid===players[winner].uid):-1;
+  net.ref.update({status:'playing',game:{id:(prev?prev.id:0)+1,seed:1+Math.floor(Math.random()*2147483646),cards:prev?prev.cards:(r.cards||5),players:list,wins,first}});
+}
+function netActs(){ const r=net.room, a=r&&r.acts&&r.acts['g'+net.gid]; return a||{}; }
+function netStart(g){
+  const ps=g.players||[], i=ps.findIndex(x=>x.uid===net.uid);
+  if(i<0){ netQuit(false,L().started); return; }
+  hide('netOv'); hide('askOv'); hide('setOv'); net.screen='';
+  net.gid=g.id; net.applied=0; net.sending=false; net.subN=-1; clearTimeout(net.subT);
+  me=i; dealN=g.cards||5; rnd=mulberry(g.seed|0);
+  players=ps.map((x,k)=>({ctl:k===me?'me':'net',uid:x.uid,name:x.name||L().player+' '+(k+1),hand:[],wins:(g.wins||[])[k]||0}));
+  starter=typeof g.first==='number'?g.first:-1;
+  const acts=netActs();
+  instant=!!acts[0];                               // a game already under way (reload, rejoin): replay it with no movement
+  deal();
+  while(instant&&ready&&acts[net.applied]){ if(!perform(acts[net.applied++])) break; }
+  instant=false; shownTop=null; render(); if(over) showEnd();
+  netPump(); netSub();
+}
+function netPump(){
+  if(!net.on||instant||!ready||over) return;
+  const a=netActs()[net.applied]; if(!a) return;
+  net.applied++;
+  if(net.applied===1&&isHost()) pghCount(GAME,'start_online');
+  const el=a.p===me?net.myEl:null; net.myEl=null;
+  if(!perform(a,el)&&net.resync!==net.gid){ net.resync=net.gid; netStart(net.room.game); }   // out of step: rebuild once from the log
+}
+function netSend(a,el){
+  if(net.sending||!ready||over||instant) return;
+  const act={k:a.k,p:a.p,uid:net.uid,ts:TS()}; if(a.c) act.c=a.c; if(a.s) act.s=a.s;
+  net.sending=true; if(a.p===me) net.myEl=el||null; render();
+  net.ref.child('acts/g'+net.gid+'/'+net.applied).transaction(cur=>cur===null?act:undefined,()=>{ net.sending=false; if(ready) render(); },false);
+}
+/* Host only: play for the player on turn when they have left, or been offline for 15 seconds. */
+function netSub(){
+  const stop=()=>{ clearTimeout(net.subT); net.subT=null; net.subN=-1; };
+  if(!net.on||!isHost()||!ready||over||turn===me||!absent(turn)){ stop(); return; }
+  if(net.subN===net.applied) return;
+  stop(); net.subN=net.applied;
+  const u=players[turn].uid, gone=net.room.left&&net.room.left[u];
+  const wait=gone?1200:Math.max(1200,15000-(Date.now()-(net.since[u]||Date.now())));
+  net.subT=setTimeout(()=>{ net.subT=null; const ok=net.on&&ready&&!over&&net.subN===net.applied&&absent(turn); net.subN=-1; if(ok) aiAct(turn); },wait);
+}
+function netAskQuit(){ ask(L().quitT,isHost()?L().quitHost:L().quitN,L().leave,L().keep,()=>netQuit(true)); }
+function netQuit(write,msg){
+  const ref=net.ref, r=net.room, uid=net.uid;
+  if(ref){
+    ref.off('value',netRoom); if(net.connRef) net.connRef.off();
+    try{ ref.child('presence/'+uid).onDisconnect().cancel(); }catch(e){}
+    if(write){
+      if(r&&r.host===uid) ref.update({status:'abandoned'});
+      else if(r&&r.status==='waiting'){ ref.child('seats/'+uid).remove(); ref.child('presence/'+uid).remove(); }
+      else{ ref.child('left/'+uid).set(true); ref.child('presence/'+uid).set({on:false,ts:TS()}); }
+    }
+  }
+  clearTimeout(net.subT); clearTimeout(net.offT);
+  Object.assign(net,{on:false,code:'',ref:null,room:null,gid:0,applied:0,sending:false,off:false,connRef:null,screen:''});
+  try{ localStorage.removeItem(ROOM_STORE); }catch(e){}
+  hide('netOv'); hide('endOv'); instant=false; newMatch();
+  if(msg) ask(msg,'',L().done,'',null);
+}
+$('netBtn').onclick=()=>{ if(!net.on) netMenu(); else if(net.screen==='lobby') show('netOv'); else netAskQuit(); };
+
 applyText(); newMatch();
-window.__p2={get s(){ return {players,deck,pile,suit,pend,skip,miss,turn,busy,over,winner,air}; },play,playable,drawFor,passSkip,aiAct,newGame,setLang};
+/* An invite link (?room=1234) opens the join screen; a game left open on this device offers to rejoin. */
+(function(){
+  const q=/[?&]room=(\d{4})\b/.exec(location.search); let stored='';
+  try{ stored=localStorage.getItem(ROOM_STORE)||''; }catch(e){}
+  if(q&&q[1]!==stored){ netMenu('',q[1]); return; }
+  if(!stored) return;
+  const drop=()=>{ try{ localStorage.removeItem(ROOM_STORE); }catch(e){} };
+  loadFb().then(()=>roomRef(stored).get()).then(s=>{
+    const r=s.val(), mine=r&&r.status!=='abandoned'&&r.createdAt&&Date.now()-r.createdAt<ROOM_TTL&&
+      (r.status==='waiting'?!!(r.seats&&r.seats[net.uid]):!!(r.game&&(r.game.players||[]).some(x=>x.uid===net.uid)));
+    if(!mine){ drop(); return; }
+    ask(L().rejoinT,L().rejoinN(stored),L().rejoin,L().no,()=>{ netMenu(L().connecting,stored); netJoin(stored); },drop);
+  }).catch(()=>{});
+})();
+window.__p2={get s(){ return {players,deck,pile,suit,jk,pend,skip,miss,turn,busy,over,winner,loser,outOrder,air,me,ready}; },net,play,playable,perform,submit,drawFor,passSkip,aiAct,newGame,setLang,myTurn,netCreate,netJoin,hostStart,netQuit};
 </script>
 <!-- Cloudflare Web Analytics: visitor counts for pocketgamehouse.com, no cookies (2026-12-27) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a88815cb8e8946b2825c038175680fea"}'></script>
