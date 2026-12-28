@@ -38,6 +38,16 @@ header h1{
 }
 .iconbtn:active{transform:scale(.94)}
 #table{flex:1;position:relative;min-height:170px}
+/* turn order: thin arrows from each player to the one who plays after */
+#order{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#order path{fill:none;stroke:rgba(255,255,255,.3);stroke-width:2;stroke-linecap:round}
+#order path.lit{stroke:var(--lemon);stroke-width:3;stroke-dasharray:7 7;animation:march .7s linear infinite}
+#order polygon{fill:rgba(255,255,255,.42)} #order polygon.lit{fill:var(--lemon)}
+@keyframes march{to{stroke-dashoffset:-14}}
+#meTag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:none;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap;padding:2px 10px;border-radius:99px;
+  background:rgba(0,0,0,.45);color:var(--muted);border:1.5px solid rgba(255,255,255,.25)}
+#meTag.show{display:block} #meTag.lit{border-color:var(--lemon);color:var(--lemon)} #meTag.now{background:var(--lemon);border-color:var(--lemon);color:#1a1408}
+.seat .nxt{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--lemon);border:1.5px solid var(--lemon);border-radius:99px;padding:0 7px;line-height:1.5}
 .seat{
   position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:800;color:var(--muted);
   padding:6px 9px;border-radius:14px;border:2px solid transparent;transition:border-color .2s, background .2s;
@@ -162,7 +172,9 @@ header h1{
     <button class="iconbtn" id="gearBtn" aria-label="Settings">&#9881;</button>
   </header>
   <div id="table">
+    <svg id="order" aria-hidden="true"></svg>
     <div id="seats"></div>
+    <div id="meTag"></div>
     <div id="piles">
       <div id="deck"><span id="deckLabel"></span></div>
       <div id="topWrap"></div>
@@ -250,7 +262,7 @@ const cid=c=>c.r===0?(c.red?'XR':'XB'):c.s+c.r;      // a card's name in an onli
 const $=id=>document.getElementById(id);
 
 const STR={
- en:{settings:'Settings',language:'Language',opponents:'Computer players',startCards:'Cards to start',oppNote:'Changing these starts a new game.',check:n=>n+' says check!',youCheck:'You say check!',checkWord:'CHECK!',newGame:'New game',done:'Done',
+ en:{youTag:'You',nextTag:'Next',nextYou:'You are next',settings:'Settings',language:'Language',opponents:'Computer players',startCards:'Cards to start',oppNote:'Changing these starts a new game.',check:n=>n+' says check!',youCheck:'You say check!',checkWord:'CHECK!',newGame:'New game',done:'Done',
   howTitle:'How to play',gotIt:'Got it',you:'You',callSuit:'Command a suit',cancel:'Cancel',
   yourTurn:'Your turn: play a card, or tap the pile to pick one',
   yourPend:n=>'Answer with a 7 or a joker, or tap the pile to pick '+n,yourPendNo:n=>'Tap the pile to pick '+n,
@@ -279,7 +291,7 @@ const STR={
    '<p><b>Jack.</b> Goes on anything and commands the suit to play next.</p>',
    '<p><b>Check.</b> A player down to one card warns the table with a check. The game says it for you.</p>',
    '<p><b>With friends.</b> Tap the two-people button, create a game and send the code. 2 to 4 players.</p>']},
- fr:{settings:'R\u00e9glages',language:'Langue',opponents:'Joueurs ordinateur',startCards:'Cartes au d\u00e9part',oppNote:'Ces changements lancent une nouvelle partie.',check:n=>n+' dit check !',youCheck:'Vous dites check !',checkWord:'CHECK !',newGame:'Nouvelle partie',done:'Termin\u00e9',
+ fr:{youTag:'Vous',nextTag:'Suivant',nextYou:'Vous \u00eates le suivant',settings:'R\u00e9glages',language:'Langue',opponents:'Joueurs ordinateur',startCards:'Cartes au d\u00e9part',oppNote:'Ces changements lancent une nouvelle partie.',check:n=>n+' dit check !',youCheck:'Vous dites check !',checkWord:'CHECK !',newGame:'Nouvelle partie',done:'Termin\u00e9',
   howTitle:'Comment jouer',gotIt:'Compris',you:'Vous',callSuit:'Commandez une couleur',cancel:'Annuler',
   yourTurn:'\u00c0 vous : jouez une carte, ou touchez la pioche pour en prendre une',
   yourPend:n=>'R\u00e9pondez avec un 7 ou un joker, ou touchez la pioche pour prendre '+n,yourPendNo:n=>'Touchez la pioche pour prendre '+n,
@@ -558,6 +570,32 @@ function cardEl(c){
   return d;
 }
 function seatPos(p){ const n=players.length, k=(p-me+n)%n; if(n===2) return 'top'; if(n===3) return k===1?'left':'right'; return ['','left','top','right'][k]; }
+/* Turn order (Robert, 2026-12-29: "we need to know who plays after who"). Play always goes clockwise on screen:
+   you, left, top, right. drawOrder draws a thin arrow from each player to the next one round the table; the arrow
+   leaving the player whose turn it is is lit and moving, the player it points at carries a "Next" tag, and the tag at
+   the bottom stands for you. order = the players still playing, in playing order; next = -1 when nobody is known yet. */
+function drawOrder(order,cur,next){
+  const sv=$('order'), tag=$('meTag'), R=$('table').getBoundingClientRect(), n=order.length;
+  document.querySelectorAll('.seat .nxt').forEach(e=>e.remove());
+  if(n<3||!R.width){ sv.innerHTML=''; tag.className=''; return; }
+  const inMe=order.includes(me);
+  tag.className=inMe?'show'+(cur===me?' now':next===me?' lit':''):'';
+  tag.textContent=next===me&&cur!==me?L().nextYou:L().youTag;
+  if(next>=0&&next!==me){ const e=document.querySelector('.seat.'+seatPos(next)); if(e){ const t=document.createElement('span'); t.className='nxt'; t.textContent=L().nextTag; e.appendChild(t); } }
+  const box=p=>{ const e=p===me?tag:document.querySelector('.seat.'+seatPos(p)); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left-R.left+r.width/2,y:r.top-R.top+r.height/2,w:r.width/2+7,h:r.height/2+7}; };
+  const cx=R.width/2, cy=R.height/2; let h='';
+  for(let i=0;i<n;i++){
+    const a=box(order[i]), b=box(order[(i+1)%n]); if(!a||!b) continue;
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+    const ta=Math.min(a.w/Math.abs(ux||1e-6),a.h/Math.abs(uy||1e-6)), tb=Math.min(b.w/Math.abs(ux||1e-6),b.h/Math.abs(uy||1e-6));   // start and stop at the edge of each box
+    if(ta+tb>len-14) continue;
+    const x1=a.x+ux*ta, y1=a.y+uy*ta, x2=b.x-ux*tb, y2=b.y-uy*tb, mx=(x1+x2)/2, my=(y1+y2)/2, side=((mx-cx)*-uy+(my-cy)*ux)<0?-1:1, bow=len*.2*side, qx=mx-uy*bow, qy=my+ux*bow;   // bowed away from the middle of the table
+    const ang=Math.atan2(y2-qy,x2-qx), lit=order[i]===cur&&next>=0?' class="lit"':'', f=v=>v.toFixed(1);
+    const bx=x2-Math.cos(ang)*9, by=y2-Math.sin(ang)*9, px=Math.sin(ang)*5, py=-Math.cos(ang)*5;
+    h+='<path'+lit+' d="M'+f(x1)+' '+f(y1)+'Q'+f(qx)+' '+f(qy)+' '+f(bx)+' '+f(by)+'"/><polygon'+lit+' points="'+f(x2)+','+f(y2)+' '+f(bx+px)+','+f(by+py)+' '+f(bx-px)+','+f(by-py)+'"/>';
+  }
+  sv.setAttribute('viewBox','0 0 '+R.width+' '+R.height); sv.innerHTML=h;
+}
 let shownTop=null;
 function render(){
   if(!players.length) return;
@@ -601,6 +639,8 @@ function render(){
     hd.appendChild(el);
   });
   dealAnim=false;
+  { const ord=[]; for(let k=0;k<players.length;k++){ const p=(me+k)%players.length; if(!players[p].out) ord.push(p); }
+    drawOrder(ord,over?-1:turn,over?-1:nextIn(turn)); }
 }
 function humanPlay(c,el){
   if(!myTurn()||!playable(c)) return;

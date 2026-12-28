@@ -73,3 +73,12 @@ sign-in; the Firebase scripts are loaded only when the player opens that screen.
 
 - Sound was offered and not yet asked for.
 - Robert has not yet confirmed that "same colour" after a joker means the joker's own colour.
+
+## Turn order (2026-12-29)
+
+Robert: "we need to know somehow who plays after who. there needs to be some sort of visual to show that."
+Play goes clockwise on screen (you, left, top, right). `drawOrder(order,cur,next)`, called at the end of the render
+function, draws thin arrows in `#order` (an SVG under the seats) from each player to the one who plays after; the arrow
+leaving the current player is lit and moving, the next player carries a "Next" tag (`.nxt`), and `#meTag` at the
+bottom of the table stands for you ("You are next" when it is). Nothing is drawn with two players.
+Players who are out are left off the ring.
